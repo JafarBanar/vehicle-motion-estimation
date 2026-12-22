@@ -1,104 +1,64 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/platform-embedded-lightgrey)
-![Status](https://img.shields.io/badge/status-active-brightgreen)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jafarbnr/vehicle-motion-estimation/blob/main/visualization/kalman_filter_demo.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JafarBanar/vehicle-motion-estimation/blob/main/visualization/kalman_filter_demo.ipynb)
 
-# 🚗 Vehicle Motion Estimation
+# Vehicle Motion Estimation
 
-A portable C-based Kalman Filter system for estimating 2D and 3D vehicle motion, with support for CAN output, functional safety, embedded simulation, and Python visualization.
+C code for estimating 2D and 3D vehicle motion from noisy simulated measurements, with test programs that log to CSV and Python scripts that plot the results.
 
----
+![Kalman filter demo](demo/kalman_3d_demo.gif)
 
-## 📊 Demo
+## What is here
 
-![Kalman Filter Demo](demo/kalman_3d_demo.gif)
+- 2D Kalman filter, state `[x, y, vx, vy]`, with covariance and computed gain (`kalman_filter_2d.c`).
+- 3D estimator, state `[x, y, vx, vy, yaw]`, measuring `x, y, yaw`. It uses fixed correction gains, not a computed Kalman gain (`kalman_filter_3d.c`).
+- An embedded 2D variant with fixed gain, no dynamic memory and no I/O in the filter (`kalman_filter_2d_embedded.c`). It has not been run on a microcontroller in this repo. Its init function currently fills only the first element of the `A` and `H` matrices, which needs fixing before use.
+- A CAN output simulation that packs the 2D state into 16 bytes and prints it (`tests/test_kalman_can_output.c`). No CAN hardware or driver is involved.
+- A test program that falls back to the last estimate when a measurement is stuck or jumps (`tests/test_kalman_safety.c`).
 
----
-
-## 🧠 Features
-
-- ✅ 2D Kalman Filter: `[x, y, vx, vy]`
-- ✅ 3D Kalman Filter: `[x, y, vx, vy, yaw]`
-- ✅ Simulated CAN output (16-byte message)
-- ✅ Functional safety fallback (stuck/spiking sensors)
-- ✅ Portable embedded version (no dynamic memory)
-- ✅ Python plotting scripts
-- ✅ Ready for STM32, FreeRTOS, or Raspberry Pi Pico
-- ✅ Real-time test simulation and CSV logging
-
----
-
-## ▶️ Try It Online
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jafarbnr/vehicle-motion-estimation/blob/main/visualization/kalman_filter_demo.ipynb)
-
----
-
-## 📂 Project Structure
+## Project structure
 
 ```
 vehicle-motion-estimation/
-├── estimator/             # All Kalman C source and header files
-│   ├── kalman_filter_2d*.c/h
-│   ├── kalman_filter_3d.c/h
-│   └── tests/             # Test programs and simulation
-├── visualization/         # Python plotting scripts
-├── demo/                  # 📸 Screenshots of plots and results
-├── output_*.csv           # Simulation output logs
+├── estimator/             # Filter source and header files
+│   └── tests/             # Simulation and test programs
+├── simulations/           # Python vehicle and sensor models
+├── visualization/         # Python plotting scripts and notebooks
+├── demo/                  # Demo GIF and plot
+├── output/                # CSV logs from earlier runs
+├── docs/                  # Design and safety notes
 ├── README.md
 └── LICENSE
 ```
 
----
+## Plot example
 
-## 📸 Demo
+![3D estimation plot](demo/kalman_3d_sample.png)
 
-### 3D Kalman Filter: Yaw + Position Estimation
+## How to run
 
-![3D Estimation Plot](demo/kalman_3d_sample.png)
-
----
-
-## ▶️ How to Run
-
-### 🔧 Build (on PC)
+Build from the repository root:
 
 ```bash
-# 2D
-gcc estimator/kalman_filter_2d.c estimator/tests/test_kalman_filter_2d.c -o kalman2d.exe
-
 # 3D
-gcc estimator/kalman_filter_3d.c estimator/tests/test_kalman_3d.c -o kalman3d.exe
+gcc estimator/kalman_filter_3d.c estimator/tests/test_kalman_3d.c -o kalman3d
+./kalman3d
 
-./kalman3d.exe
+# 2D (Windows only: the test program uses windows.h)
+gcc estimator/kalman_filter_2d.c estimator/tests/test_kalman_filter_2d.c -o kalman2d.exe
 ```
 
-### 📊 Plot in Python
+Plot the 3D output:
 
 ```bash
+pip install pandas matplotlib
 cd visualization
 python plot_kf_3d.py
 ```
 
----
+## Contributing
 
-## 🛠️ For Embedded Targets
+Pull requests and forks are welcome, for example better performance, sensor fusion layers or ports to other microcontrollers.
 
-- Use `kalman_filter_2d_embedded.c/h`
-- Integrate with FreeRTOS task or HAL driver
-- No malloc, no I/O — suitable for STM32, RP2040, etc.
+## License
 
----
-
-## 📄 License
-
-This project is licensed under the MIT License.  
-See [LICENSE](LICENSE) for details.
-
----
-
-## 🧩 Contributing
-
-Pull requests and forks welcome!  
-Feel free to improve performance, add sensor fusion layers, or port to your MCU platform.
-
+MIT. See [LICENSE](LICENSE).
